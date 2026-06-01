@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Studio Skywell — Architecture & Interior Design, Raipur</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET ─── */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --cream:#F5F2EC;--stone:#C4B89A;--sand:#A89070;
+  --earth:#6B5744;--dark:#2A1F18;--charcoal:#1A1410;
+  --gold:#C8A96E;
+  --pad:clamp(20px,5vw,60px);
+}
+html{scroll-behavior:smooth}
+body{background:var(--charcoal);color:var(--cream);font-family:'Jost',sans-serif;font-weight:300;overflow-x:hidden}
+img{max-width:100%;height:auto;display:block;background:var(--earth)}
+button{cursor:pointer}
+
+/* ─── CURSOR (desktop only) ─── */
+@media(hover:hover){
+  .cursor{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;mix-blend-mode:difference}
+  .cursor-ring{position:fixed;width:38px;height:38px;border:1px solid var(--gold);border-radius:50%;pointer-events:none;z-index:9998;opacity:.5}
+}
+@media(hover:none){.cursor,.cursor-ring{display:none}}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:600;
+  padding:18px var(--pad);
+  display:flex;align-items:center;justify-content:space-between;
+  transition:all .4s;
+}
+nav.scrolled{background:rgba(20,15,12,.96);backdrop-filter:blur(16px);padding:12px var(--pad);border-bottom:1px solid rgba(200,169,110,.12)}
+.logo{font-family:'Cormorant Garamond',serif;font-size:20px;letter-spacing:3px;color:var(--cream);background:none;border:none;font-weight:400;padding:0}
+.logo span{color:var(--gold)}
+
+/* Desktop nav links */
+.nav-links{list-style:none;display:flex;gap:36px}
+.nav-links button{background:none;border:none;font-family:'Jost',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--stone);transition:color .3s;padding:0}
+.nav-links button:hover,.nav-links button.active{color:var(--gold)}
+.nav-cta{background:none;border:1px solid rgba(200,169,110,.45);font-family:'Jost',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);padding:9px 20px;transition:all .3s}
+.nav-cta:hover{background:var(--gold);color:var(--charcoal)}
+
+/* Hamburger (mobile) */
+.ham{display:none;flex-direction:column;gap:5px;background:none;border:none;padding:4px;z-index:700}
+.ham span{display:block;width:24px;height:1.5px;background:var(--cream);transition:all .3s;transform-origin:center}
+.ham.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+.ham.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.ham.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+
+/* Mobile drawer */
+.mobile-menu{
+  position:fixed;inset:0;background:rgba(20,15,12,.98);z-index:650;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  opacity:0;pointer-events:none;transition:opacity .35s ease;
+}
+.mobile-menu.open{opacity:1;pointer-events:all}
+.mobile-menu ul{list-style:none;text-align:center}
+.mobile-menu li{border-bottom:1px solid rgba(200,169,110,.08)}
+.mobile-menu button{
+  background:none;border:none;font-family:'Cormorant Garamond',serif;
+  font-size:clamp(32px,8vw,48px);font-weight:300;color:var(--cream);
+  padding:16px 40px;width:100%;letter-spacing:2px;transition:color .3s;
+}
+.mobile-menu button:hover,.mobile-menu button.active{color:var(--gold)}
+.mobile-cta{margin-top:40px;border:1px solid rgba(200,169,110,.4);color:var(--gold);font-family:'Jost',sans-serif;font-size:11px;letter-spacing:4px;text-transform:uppercase;padding:14px 36px;background:none;transition:all .3s}
+.mobile-cta:hover{background:var(--gold);color:var(--charcoal)}
+
+/* ─── PAGE SWITCHING ─── */
+.page{display:none}
+.page.active{display:block}
+
+/* ─── REVEAL ─── */
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .75s ease,transform .75s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* ─── HERO ─── */
+.hero{position:relative;height:100svh;min-height:500px;overflow:hidden}
+.slides{position:absolute;inset:0}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
+.slide.on{opacity:1}
+.slide img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.slide::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(20,15,12,.85) 0%,rgba(20,15,12,.4) 60%,rgba(20,15,12,.2) 100%)}
+.hero-canvas{position:absolute;inset:0;pointer-events:none;opacity:.3;z-index:2}
+#hCanvas{width:100%;height:100%;display:block}
+
+.hero-txt{
+  position:absolute;z-index:3;
+  top:50%;left:var(--pad);right:var(--pad);
+  transform:translateY(-50%);
+}
+.hero-tag{
+  font-size:clamp(8px,2.2vw,10px);letter-spacing:4px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:20px;display:flex;align-items:center;gap:12px;
+  opacity:0;animation:fu .8s .3s forwards;
+}
+.hero-tag::before{content:'';width:30px;height:1px;background:var(--gold);flex-shrink:0}
+.hero-h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(40px,9vw,86px);
+  font-weight:300;line-height:1.06;margin-bottom:20px;
+  opacity:0;animation:fu .8s .5s forwards;
+}
+.hero-h1 em{font-style:italic;color:var(--gold)}
+.hero-sub{
+  font-size:clamp(13px,3.5vw,14px);line-height:1.85;color:var(--stone);
+  max-width:420px;margin-bottom:36px;
+  opacity:0;animation:fu .8s .7s forwards;
+}
+.hero-btns{display:flex;flex-wrap:wrap;gap:14px;opacity:0;animation:fu .8s .9s forwards}
+.btn-g{background:var(--gold);color:var(--charcoal);padding:13px 30px;font-size:10px;letter-spacing:3px;text-transform:uppercase;font-weight:500;border:none;font-family:'Jost',sans-serif;transition:all .3s}
+.btn-g:hover{background:var(--cream)}
+.btn-o{background:transparent;color:var(--cream);padding:13px 30px;font-size:10px;letter-spacing:3px;text-transform:uppercase;border:1px solid rgba(200,169,110,.35);font-family:'Jost',sans-serif;transition:all .3s}
+.btn-o:hover{border-color:var(--gold);color:var(--gold)}
+.hero-scroll{position:absolute;bottom:28px;left:var(--pad);z-index:3;display:flex;align-items:center;gap:12px;opacity:0;animation:fu .8s 1.2s forwards}
+.hero-scroll span{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--stone)}
+.sh-line{width:40px;height:1px;background:linear-gradient(to right,var(--gold),transparent)}
+.dots{position:absolute;bottom:32px;right:var(--pad);display:flex;gap:8px;z-index:3}
+.dot{width:20px;height:2px;background:rgba(200,169,110,.25);transition:all .3s}
+.dot.on{background:var(--gold);width:36px}
+
+/* ─── MARQUEE ─── */
+.mq{padding:14px 0;border-top:1px solid rgba(200,169,110,.08);border-bottom:1px solid rgba(200,169,110,.08);overflow:hidden;background:rgba(200,169,110,.03)}
+.mq-track{display:flex;gap:64px;animation:mq 22s linear infinite;white-space:nowrap;will-change:transform}
+.mq-item{font-size:9px;letter-spacing:5px;text-transform:uppercase;color:var(--stone)}
+.mq-item span{color:var(--gold);margin-left:64px}
+
+/* ─── SECTION HELPERS ─── */
+.lbl{font-size:9px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:clamp(30px,6vw,52px);font-weight:300;line-height:1.15}
+.sec{padding:clamp(60px,10vw,100px) var(--pad)}
+
+/* ─── ABOUT STRIP ─── */
+.about-strip{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,80px);align-items:center}
+.about-txt h2{font-family:'Cormorant Garamond',serif;font-size:clamp(32px,5vw,52px);font-weight:300;line-height:1.2;margin-bottom:18px}
+.about-txt p{font-size:14px;line-height:1.9;color:var(--stone);margin-bottom:28px}
+.stats{display:flex;gap:clamp(24px,4vw,44px);margin-bottom:30px;flex-wrap:wrap}
+.stat-n{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,6vw,46px);font-weight:300;color:var(--gold);line-height:1}
+.stat-l{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--stone);margin-top:3px}
+
+/* MOSAIC */
+.mosaic{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.mosaic-big{grid-column:1/-1}
+.mosaic div{overflow:hidden}
+.mosaic img{width:100%;height:auto;display:block;transition:transform .7s ease}
+.mosaic div:hover img{transform:scale(1.04)}
+
+/* ─── FEATURED PROJECTS ─── */
+.feat-hdr{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:clamp(32px,5vw,56px);flex-wrap:wrap;gap:16px}
+.feat-all{background:none;border:none;font-family:'Jost',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--stone);transition:color .3s}
+.feat-all:hover{color:var(--gold)}
+.proj-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:4px}
+.proj-col{display:flex;flex-direction:column;gap:4px}
+.pcard{position:relative;overflow:hidden}
+.pcard img{width:100%;height:auto;display:block;min-height:180px;object-fit:cover;transition:transform .7s ease}
+.pcard:hover img{transform:scale(1.05)}
+.pover{position:absolute;inset:0;background:linear-gradient(to top,rgba(20,15,12,.92) 0%,rgba(20,15,12,.1) 55%,transparent 100%);opacity:0;transition:opacity .35s}
+.pcard:hover .pover,.pcard:focus .pover{opacity:1}
+.pinfo{position:absolute;bottom:0;left:0;right:0;padding:clamp(16px,3vw,28px);opacity:0;transform:translateY(14px);transition:all .35s}
+.pcard:hover .pinfo,.pcard:focus .pinfo{opacity:1;transform:none}
+.pcat{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.pname{font-family:'Cormorant Garamond',serif;font-size:clamp(16px,3vw,22px);font-weight:300}
+.ploc{font-size:11px;color:var(--stone);margin-top:4px}
+
+/* ─── PHILOSOPHY ─── */
+.phil{padding:clamp(60px,10vw,100px) var(--pad);background:rgba(200,169,110,.03);text-align:center}
+.phil h2{font-family:'Cormorant Garamond',serif;font-size:clamp(26px,5vw,54px);font-weight:300;line-height:1.18;max-width:740px;margin:0 auto clamp(40px,6vw,70px)}
+.phil h2 em{font-style:italic;color:var(--gold)}
+.phi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(200,169,110,.1)}
+.phi{background:var(--charcoal);padding:clamp(28px,4vw,44px) clamp(20px,3vw,36px);text-align:left;transition:background .3s}
+.phi:hover{background:rgba(200,169,110,.05)}
+.phi-n{font-family:'Cormorant Garamond',serif;font-size:clamp(44px,7vw,60px);font-weight:300;color:rgba(200,169,110,.12);line-height:1;margin-bottom:12px}
+.phi-t{font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px}
+.phi p{font-size:13px;line-height:1.88;color:var(--stone)}
+
+/* ─── ABOUT PAGE ─── */
+.about-hero-img{position:relative;height:clamp(340px,60vw,72vh);overflow:hidden}
+.about-hero-img img{width:100%;height:100%;object-fit:cover;object-position:center}
+.about-hero-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(20,15,12,.1) 0%,rgba(20,15,12,.7) 100%)}
+.about-hero-txt{position:absolute;bottom:clamp(40px,6vw,72px);left:var(--pad);z-index:2}
+.about-hero-txt h1{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,8vw,78px);font-weight:300;line-height:1.06}
+
+.story-grid{display:grid;grid-template-columns:1fr 1.45fr;gap:clamp(40px,7vw,96px);padding:clamp(60px,8vw,96px) var(--pad);align-items:start}
+.story-stick{position:sticky;top:100px}
+.story-stick h2{font-family:'Cormorant Garamond',serif;font-size:clamp(28px,4vw,40px);font-weight:300;line-height:1.2;margin-top:12px}
+.story-body p{font-size:15px;line-height:1.95;color:var(--stone);margin-bottom:28px}
+.pull{font-family:'Cormorant Garamond',serif;font-size:clamp(19px,3vw,24px);font-style:italic;font-weight:300;color:var(--cream);padding-left:24px;border-left:2px solid var(--gold);margin:36px 0;line-height:1.45}
+.story-proj{margin:36px 0;border:1px solid rgba(200,169,110,.1)}
+.story-proj img{width:100%;height:auto;display:block}
+.story-proj-cap{padding:16px 22px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-top:1px solid rgba(200,169,110,.1)}
+.story-proj-cap h4{font-family:'Cormorant Garamond',serif;font-size:clamp(16px,2.5vw,20px);font-weight:300}
+.story-proj-cap span{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+
+.founders{padding:clamp(60px,8vw,80px) var(--pad);background:rgba(200,169,110,.03)}
+.founders-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:clamp(32px,5vw,56px)}
+.fc{background:var(--charcoal);padding:clamp(32px,5vw,52px) clamp(24px,4vw,44px);position:relative;overflow:hidden;border:1px solid rgba(200,169,110,.07)}
+.fc-init{font-family:'Cormorant Garamond',serif;font-size:120px;font-weight:300;color:rgba(200,169,110,.05);position:absolute;right:-8px;bottom:-28px;line-height:1;pointer-events:none}
+.fc-role{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:12px}
+.fc-name{font-family:'Cormorant Garamond',serif;font-size:clamp(26px,4vw,34px);font-weight:300;margin-bottom:16px}
+.fc p{font-size:13px;line-height:1.9;color:var(--stone)}
+
+.awards{padding:clamp(60px,8vw,96px) var(--pad)}
+.award-list{margin-top:clamp(32px,5vw,56px);border-top:1px solid rgba(200,169,110,.1)}
+.award{display:grid;grid-template-columns:70px 1fr auto;gap:clamp(16px,3vw,36px);align-items:center;padding:clamp(18px,3vw,26px) 0;border-bottom:1px solid rgba(200,169,110,.07);transition:padding .3s}
+.award:hover{padding-left:10px}
+.award-yr{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--gold)}
+.award-nm{font-size:clamp(12px,2.5vw,14px);font-weight:300}
+.award-sub{font-size:10px;color:var(--stone);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.badge{font-size:9px;letter-spacing:2px;text-transform:uppercase;border:1px solid rgba(200,169,110,.28);color:var(--gold);padding:5px 10px;white-space:nowrap}
+
+/* ─── GALLERY PAGE ─── */
+.gal-hero{padding:clamp(110px,15vw,150px) var(--pad) clamp(32px,5vw,56px)}
+.gal-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,8vw,78px);font-weight:300;line-height:1.06;max-width:580px;margin-top:12px}
+.filters{display:flex;flex-wrap:wrap;border-bottom:1px solid rgba(200,169,110,.1);margin-top:36px;gap:0}
+.fb{background:none;border:none;font-family:'Jost',sans-serif;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--stone);padding:12px clamp(12px,2.5vw,26px);transition:color .3s;position:relative}
+.fb::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .3s}
+.fb:hover{color:var(--cream)}
+.fb.on{color:var(--gold)}
+.fb.on::after{transform:scaleX(1)}
+
+/* MASONRY — columns based on screen width */
+.masonry{column-gap:4px;padding:4px var(--pad) 80px}
+.mitem{break-inside:avoid;margin-bottom:4px;position:relative;overflow:hidden}
+.mitem img{width:100%;height:auto;display:block;transition:transform .6s ease}
+.mitem:hover img,.mitem:focus img{transform:scale(1.04)}
+.mover{position:absolute;inset:0;background:linear-gradient(to top,rgba(20,15,12,.88) 0%,transparent 55%);transform:translateY(101%);transition:transform .38s ease}
+.mitem:hover .mover,.mitem:focus .mover{transform:translateY(0)}
+.mlabel{position:absolute;bottom:0;left:0;right:0;padding:14px 16px;opacity:0;transform:translateY(6px);transition:all .38s .04s}
+.mitem:hover .mlabel,.mitem:focus .mlabel{opacity:1;transform:none}
+.mlabel p{font-size:clamp(12px,3vw,13px);font-family:'Cormorant Garamond',serif;color:var(--cream)}
+.mlabel small{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+
+/* Mobile: always show labels */
+@media(hover:none){
+  .mover{transform:translateY(0)}
+  .mlabel{opacity:1;transform:none}
+}
+
+/* ─── LIGHTBOX ─── */
+.lb{position:fixed;inset:0;background:rgba(8,5,3,.97);z-index:800;display:none;align-items:center;justify-content:center;padding:clamp(16px,4vw,50px);overflow-y:auto}
+.lb.open{display:flex}
+.lb-wrap{max-width:1080px;width:100%;position:relative}
+.lb-wrap img{width:100%;height:auto;max-height:70vh;object-fit:contain;display:block}
+.lb-close{position:absolute;top:-40px;right:0;background:none;border:none;color:var(--stone);font-size:10px;letter-spacing:4px;text-transform:uppercase;font-family:'Jost',sans-serif;padding:4px}
+.lb-close:hover{color:var(--gold)}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);display:flex;justify-content:space-between;width:calc(100% + clamp(40px,8vw,110px));left:calc(-1 * clamp(20px,4vw,55px));pointer-events:none}
+.lb-nav button{pointer-events:all;background:rgba(20,15,12,.6);border:1px solid rgba(200,169,110,.18);color:var(--gold);width:clamp(36px,6vw,46px);height:clamp(36px,6vw,46px);font-size:18px;transition:all .3s}
+.lb-nav button:hover{background:rgba(200,169,110,.15)}
+.lb-cap{padding:14px 0;border-top:1px solid rgba(200,169,110,.14);margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.lb-cap h3{font-family:'Cormorant Garamond',serif;font-size:clamp(16px,3vw,21px);font-weight:300}
+.lb-cap span{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+
+/* ─── CONTACT PAGE ─── */
+.con-hero{padding:clamp(110px,15vw,150px) var(--pad) clamp(50px,7vw,72px);position:relative;overflow:hidden}
+.con-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 50%,rgba(200,169,110,.07) 0%,transparent 65%);pointer-events:none}
+.con-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(38px,8vw,78px);font-weight:300;line-height:1.06;margin-top:12px}
+
+.con-grid{display:grid;grid-template-columns:1fr 1fr;margin:0 var(--pad) 70px;border:1px solid rgba(200,169,110,.1)}
+.con-info{padding:clamp(32px,5vw,60px);border-right:1px solid rgba(200,169,110,.1)}
+.con-info h3{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,3.5vw,26px);font-weight:300;margin-bottom:36px}
+.ig{margin-bottom:28px}
+.ig .il{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.ig p,.ig a{font-size:14px;line-height:1.82;color:var(--stone);text-decoration:none;display:block}
+.ig a:hover{color:var(--gold)}
+.hr-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(200,169,110,.06);gap:8px}
+.hr-row .d{font-size:12px;color:var(--stone)}.hr-row .t{font-size:12px;color:var(--cream);text-align:right}
+.soc{display:flex;flex-wrap:wrap;gap:20px;margin-top:32px}
+.soc a{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--stone);text-decoration:none;transition:color .3s;border-bottom:1px solid transparent;padding-bottom:2px}
+.soc a:hover{color:var(--gold);border-color:var(--gold)}
+
+.con-form{padding:clamp(32px,5vw,60px)}
+.con-form h3{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,3.5vw,26px);font-weight:300;margin-bottom:36px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fg{margin-bottom:22px}
+.fg label{display:block;font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.fg input,.fg textarea,.fg select{width:100%;background:transparent;border:none;border-bottom:1px solid rgba(200,169,110,.18);color:var(--cream);font-family:'Jost',sans-serif;font-size:14px;font-weight:300;padding:9px 0;outline:none;transition:border-color .3s;border-radius:0;-webkit-appearance:none}
+.fg input::placeholder,.fg textarea::placeholder{color:rgba(200,169,110,.28)}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:var(--gold)}
+.fg textarea{height:80px;resize:none}
+.fg select{appearance:none;cursor:pointer}
+.fg select option{background:var(--dark)}
+.sub-btn{background:transparent;border:1px solid var(--gold);color:var(--gold);font-family:'Jost',sans-serif;font-size:10px;letter-spacing:4px;text-transform:uppercase;padding:14px 40px;transition:all .3s;margin-top:8px}
+.sub-btn:hover{background:var(--gold);color:var(--charcoal)}
+.sub-btn:disabled{opacity:.4;cursor:default}
+
+.map-box{margin:0 var(--pad) 80px;border:1px solid rgba(200,169,110,.1);height:clamp(240px,45vw,360px);position:relative;overflow:hidden}
+.map-box iframe{width:100%;height:100%;border:none;display:block;filter:grayscale(70%) brightness(.7) sepia(.3)}
+.map-pin{position:absolute;top:14px;left:14px;background:rgba(20,15,12,.92);border:1px solid rgba(200,169,110,.2);padding:10px 16px}
+.map-pin p{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+.map-pin small{font-size:11px;color:var(--stone);display:block;margin-top:2px}
+
+/* ─── FOOTER ─── */
+footer{padding:clamp(36px,5vw,52px) var(--pad);border-top:1px solid rgba(200,169,110,.1);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}
+.f-logo{font-family:'Cormorant Garamond',serif;font-size:19px;letter-spacing:4px;font-weight:300}
+.f-logo span{color:var(--gold)}
+.f-copy{font-size:11px;color:var(--stone)}
+.f-links{display:flex;flex-wrap:wrap;gap:24px}
+.f-links button{background:none;border:none;font-family:'Jost',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--stone);transition:color .3s;padding:0}
+.f-links button:hover{color:var(--gold)}
+
+/* ─── KEYFRAMES ─── */
+@keyframes fu{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+════════════════════════════════════ */
+
+/* Tablet: ≤ 900px */
+@media(max-width:900px){
+  .about-strip{grid-template-columns:1fr}
+  .mosaic{grid-template-columns:1fr 1fr}
+  .proj-grid{grid-template-columns:1fr}
+  .proj-col{flex-direction:row}
+  .proj-col .pcard{flex:1}
+  .phi-grid{grid-template-columns:1fr}
+  .phi-grid .phi:not(:last-child){border-bottom:1px solid rgba(200,169,110,.1)}
+  .story-grid{grid-template-columns:1fr}
+  .story-stick{position:static}
+  .founders-grid{grid-template-columns:1fr}
+  .con-grid{grid-template-columns:1fr}
+  .con-info{border-right:none;border-bottom:1px solid rgba(200,169,110,.1)}
+  .masonry{columns:2}
+  .nav-links,.nav-cta{display:none}
+  .ham{display:flex}
+  .award{grid-template-columns:60px 1fr}
+  .award .badge{display:none}
+}
+
+/* Mobile: ≤ 580px */
+@media(max-width:580px){
+  .hero-h1{font-size:clamp(36px,10vw,52px)}
+  .mosaic{grid-template-columns:1fr}
+  .mosaic-big{grid-column:auto}
+  .proj-grid{grid-template-columns:1fr}
+  .proj-col{flex-direction:column}
+  .masonry{columns:1}
+  .founders-grid{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+  .filters{gap:0}
+  .fb{padding:10px 14px;font-size:9px}
+  footer{flex-direction:column;text-align:center;gap:16px}
+  .f-links{justify-content:center}
+  .lb-nav{width:calc(100% + 40px);left:-20px}
+  .award{grid-template-columns:50px 1fr;gap:12px}
+  .about-strip-visual,.mosaic{margin-top:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="cring"></div>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb" role="dialog" aria-modal="true">
+  <div class="lb-wrap">
+    <button class="lb-close" onclick="lbClose()">✕ &nbsp;Close</button>
+    <div class="lb-nav">
+      <button onclick="lbStep(-1)" aria-label="Previous">&#8592;</button>
+      <button onclick="lbStep(1)" aria-label="Next">&#8594;</button>
+    </div>
+    <img id="lbImg" src="" alt="">
+    <div class="lb-cap">
+      <h3 id="lbTitle"></h3>
+      <span id="lbSub"></span>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <button class="logo" onclick="go('home')">STUDIO <span>SKYWELL</span></button>
+  <ul class="nav-links">
+    <li><button onclick="go('home')" data-p="home" class="active">Home</button></li>
+    <li><button onclick="go('about')" data-p="about">About</button></li>
+    <li><button onclick="go('gallery')" data-p="gallery">Gallery</button></li>
+    <li><button onclick="go('contact')" data-p="contact">Contact</button></li>
+  </ul>
+  <button class="nav-cta" onclick="go('contact')">Start a Project</button>
+  <!-- Hamburger (mobile) -->
+  <button class="ham" id="ham" aria-label="Menu" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU DRAWER -->
+<div class="mobile-menu" id="mobileMenu">
+  <ul>
+    <li><button onclick="goMobile('home')" data-mp="home" class="active">Home</button></li>
+    <li><button onclick="goMobile('about')" data-mp="about">About</button></li>
+    <li><button onclick="goMobile('gallery')" data-mp="gallery">Gallery</button></li>
+    <li><button onclick="goMobile('contact')" data-mp="contact">Contact</button></li>
+  </ul>
+  <button class="mobile-cta" onclick="goMobile('contact')">Start a Project</button>
+</div>
+
+<!-- ══════════ HOME ══════════ -->
+<div class="page active" id="home">
+  <div class="hero">
+    <div class="slides" id="slides">
+      <div class="slide on">
+        <img src="https://wsrv.nl/?url=i0.wp.com/blogs.foaidindia.in/wp-content/uploads/2025/11/2-52.png&w=1200&output=jpg&q=85" alt="Courtside — Studio Skywell">
+      </div>
+      <div class="slide">
+        <img src="https://wsrv.nl/?url=thearchitectsdiary.com/wp-content/uploads/2023/08/S_3_1280x918-jpg.webp&w=1200&output=jpg&q=85" alt="Shimmers — Studio Skywell">
+      </div>
+      <div class="slide">
+        <img src="https://wsrv.nl/?url=thearchitectsdiary.com/wp-content/uploads/2022/10/20210311_203230-01_1024x462.jpeg&w=1200&output=jpg&q=85" alt="Bistro — Studio Skywell">
+      </div>
+    </div>
+    <div class="hero-canvas"><canvas id="hCanvas"></canvas></div>
+    <div class="hero-txt">
+      <p class="hero-tag">Architecture & Interior Design — Raipur</p>
+      <h1 class="hero-h1">Spaces that<br><em>transcend</em><br>the ordinary</h1>
+      <p class="hero-sub">Studio Skywell crafts architecture rooted in community, climate, and craft. From Raipur — to national recognition.</p>
+      <div class="hero-btns">
+        <button class="btn-g" onclick="go('gallery')">View Our Work</button>
+        <button class="btn-o" onclick="go('contact')">Let's Collaborate</button>
+      </div>
+    </div>
+    <div class="hero-scroll"><div class="sh-line"></div><span>Scroll</span></div>
+    <div class="dots" id="dots">
+      <div class="dot on" onclick="setSlide(0)"></div>
+      <div class="dot" onclick="setSlide(1)"></div>
+      <div class="dot" onclick="setSlide(2)"></div>
+    </div>
+  </div>
+
+  <div class="mq">
+    <div class="mq-track">
+      <span class="mq-item">Architecture<span>✦</span></span>
+      <span class="mq-item">Interior Design<span>✦</span></span>
+      <span class="mq-item">Commercial<span>✦</span></span>
+      <span class="mq-item">Residential<span>✦</span></span>
+      <span class="mq-item">Sports Facilities<span>✦</span></span>
+      <span class="mq-item">Hospitality<span>✦</span></span>
+      <span class="mq-item">FOAID VOX 2025 Finalist<span>✦</span></span>
+      <span class="mq-item">Architecture<span>✦</span></span>
+      <span class="mq-item">Interior Design<span>✦</span></span>
+      <span class="mq-item">Commercial<span>✦</span></span>
+      <span class="mq-item">Residential<span>✦</span></span>
+      <span class="mq-item">Sports Facilities<span>✦</span></span>
+      <span class="mq-item">Hospitality<span>✦</span></span>
+      <span class="mq-item">FOAID VOX 2025 Finalist<span>✦</span></span>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="about-strip">
+      <div class="about-txt reveal">
+        <p class="lbl">Who We Are</p>
+        <h2>Architecture that breathes with the city</h2>
+        <p>Founded by Twinkle Nathani & Mayank Wadhwa, Studio Skywell is Raipur's leading architecture and interior design practice. We believe spaces shape communities — and communities shape cities.</p>
+        <div class="stats">
+          <div><div class="stat-n">50+</div><div class="stat-l">Projects</div></div>
+          <div><div class="stat-n">12</div><div class="stat-l">Years</div></div>
+          <div><div class="stat-n">6</div><div class="stat-l">Awards</div></div>
+        </div>
+        <button class="btn-o" onclick="go('about')">Our Story →</button>
+      </div>
+      <div class="mosaic reveal">
+        <div class="mosaic-big">
+          <img src="https://wsrv.nl/?url=thearchitectsdiary.com/wp-content/uploads/2023/08/S_2_1280x853-jpg.webp&w=800&output=jpg&q=85" alt="Shimmers interior" loading="lazy">
+        </div>
+        <div>
+          <img src="https://wsrv.nl/?url=thearchitectsdiary.com/wp-content/uploads/2022/10/Bistro_2_1024x768.jpg&w=400&output=jpg&q=85" alt="Bistro by the Pool" loading="lazy">
+        </div>
+        <div>
+          <img src="https://wsrv.nl/?url=thearchitectsdiary.com/wp-content/uploads/2023/08/S_7_1280x851-1024x681.webp&w=400&output=jpg&q=85" alt="Shimmers water feature" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec" style="padding-top:0">
+    <div class="feat-hdr reveal">
+      <div>
+        <p class="lbl">Selected Work</p>
+        <h2 class="sec-title">Signature Projects</h2>
+      </div>
+      <button class="feat-all" onclick="go('gallery')">View All →</button>
+    </div>
+    <div class="proj-grid reveal">
+      <div class="pcard" onclick="go('gallery')" tabindex="0" role="button">
+        <img src="https://wsrv.nl/?url=i0.wp.com/blogs.foaidindia.in/wp-content/uploads/2025/11/2-52.png&w=900&output=jpg&q=85" alt="Courtside" loading="lazy">
+        <div class="pover"></div>
+        <div class="pinfo">
+          <p class="pcat">Sports & Community · 2025 · FOAID VOX Finalist</p>
+          <h3 class="pname">Courtside — Pickleball & Paddle Hub</h3>
+          <p class="ploc">Raipur · 10,000 sq.ft.</p>
+        </div>
+      </div>
+      <div class="proj-col">
+        <div class="pcard" onclick="go('gallery')" tabindex="0" role="button">
+          <img src="https://wsrv.nl/?url=thearchitectsdiary.com/wp-content/uploads/2023/08/S_1_1280x895-jpg.webp&w=600&output=jpg&q=85" alt="Shimmers" loading="lazy">
+          <div class="pover"></div>
+          <div class="pinfo">
+            <p class="pcat">Entertainment · 2023</p>
+            <h3 class="pname">Shimmers</h3>
+            <p class="ploc">Raipur, Chhattisgarh</p>
+          </div>
+        </div>
+        <div class="pcard" onclick="go('gallery')" tabindex="0" role="button">
+          <img src="https://wsrv.nl/?url=thearchitectsdiary.com/wp-content/uploads/2022/10/Bistro_1_1024x683.jpg&w=600&output=jpg&q=85" alt="Bistro by the Pool" loading="lazy">
+          <div class="pover"></div>
+          <div class="pinfo">
+            <p class="pcat">Hospitality · 2022</p>
+            <h3 class="pname">Bistro by the Pool</h3>
+            <p class="ploc">The Babylon International</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phil">
+    <p class="lbl reveal">Our Approach</p>
+    <h2 class="reveal">Design is not just what it looks like —<br>it's how it makes people <em>feel</em></h2>
+    <div class="phi-grid reveal">
+      <div class="phi"><div class="phi-n">01</div><div class="phi-t">Community First</div><p>Every space we design is rooted in how people will live, interact, and grow within it. Architecture is the backdrop to human story.</p></div>
+      <div class="phi"><div class="phi-n">02</div><div class="phi-t">Climate Responsive</div><p>Raipur's climate shapes every material choice. Shaded structures, warm earthy tones — comfort through design intelligence.</p></div>
+      <div class="phi"><div class="phi-n">03</div><div class="phi-t">Cohesive Identity</div><p>From entry sequence to ceiling detail, every element carries a thread of intent. Spaces with soul feel complete.</p></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="f-logo">STUDIO <span>SKYWELL</span></div>
+    <div class="f-links">
+      <button onclick="go('home')">Home</button>
+      <button onclick="go('about')">About</button>
+      <button onclick="go('gallery')">Gallery</button>
+      <button onclick="go('contact')">Contact</button>
+    </div>
+    <p class="f-copy">© 2025 Studio Skywell, Raipur</p>
+  </footer>
+</div>
+
+<!-- ══════════ ABOUT ══════════ -->
+<div class="page" id="about">
+  <div class="about-hero-img">
+    <img src="https://wsrv.nl/?url=thearchitectsdiary.com/wp-content/uploads/2023/08/S_14_1280x694-1024x555.webp&w=1400&output=jpg&q=85" alt="Shimmers Poolside">
+    <div class="about-hero-txt">
+      <p class="lbl">About the Studio</p>
+      <h1>Two architects.<br>One vision.</h1>
+    </div>
+  </div>
+
+  <div class="story-grid">
+    <div class="story-stick reveal">
+      <p class="lbl">Our Story</p>
+      <h2>Building Raipur's Design Future</h2>
+    </div>
+    <div class="story-body reveal">
+      <p>Studio Skywell was born from a belief that Raipur deserved world-class design. Founded by Twinkle Nathani and Mayank Wadhwa, the studio has spent over a decade reimagining what spaces in Central India can be — from intimate restaurant interiors to large-scale community sports venues.</p>
+      <p>Our practice spans architecture, interior design, and spatial planning — across hospitality, commercial, institutional, and residential sectors. Each project begins with listening: to the client's vision, to the site, to the city's pulse.</p>
+      <div class="pull">"We design for the moment when someone walks in and forgets to check their phone."</div>
+      <div class="story-proj">
+        <img src="https://wsrv.nl/?url=i0.wp.com/blogs.foaidindia.in/wp-content/uploads/2025/11/2-52.png&w=900&output=jpg&q=85" alt="Courtside" loading="lazy">
+        <div class="story-proj-cap"><h4>Courtside — FOAID VOX 2025 Finalist</h4><span>Raipur · 2025</span></div>
+      </div>
+      <p>In 2025, <strong style="color:var(--cream);font-weight:400">Courtside</strong> — Raipur's first premium Pickleball & Paddle sports destination — was selected as a FOAID VOX AI 2025 finalist, one of India's most prestigious architecture competitions. A central circulation spine connects all facilities, while a café with stepped seating overlooks the courts.</p>
+      <p>Our studio is located at Station Road, Moudhapara, Raipur — a space that is itself a design statement.</p>
+    </div>
+  </div>
+
+  <div class="sec" style="padding-top:0">
+    <p class="lbl reveal">Project Imagery</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px;margin-top:24px" class="reveal">
+      <img src="https://wsrv.nl/?url=thearchitectsdiary.com/wp-content/uploads/2023/08/S_5_666x960-jpg.webp&w=500&output=jpg&q=85" alt="Shimmers fine dining" loading="lazy">
+      <img src="https://wsrv.nl/?url=thearchitectsdiary.com/wp-content/uploads/2023/08/S_12_1173x960-jpg.webp&w=500&output=jpg&q=85" alt="Shimmers nightclub" loading="lazy">
+      <img src="https://wsrv.nl/?url=thearchitectsdiary.com/wp-content/uploads/2022/10/Bistro_4_1024x768.jpg&w=500&output=jpg&q=85" alt="Bistro landscape" loading="lazy">
+    </div>
+  </div>
+
+  <div class="founders">
+    <p class="lbl">The Founders</p>
+    <h2 class="sec-title">The Minds Behind the Work</h2>
+    <div class="founders-grid">
+      <div class="fc reveal">
+        <div class="fc-init">T</div>
+        <p class="fc-role">Co-Founder & Principal Architect</p>
+        <h3 class="fc-name">Twinkle Nathani</h3>
+        <p>A visionary with a keen eye for human-centred design, Twinkle leads the conceptual direction at Studio Skywell. Her work bridges the functional and the poetic — spaces that breathe purpose. A FOAID VOX 2025 finalist, her projects redefine community architecture in Central India.</p>
+      </div>
+      <div class="fc reveal">
+        <div class="fc-init">M</div>
+        <p class="fc-role">Co-Founder & Principal Designer</p>
+        <h3 class="fc-name">Mayank Wadhwa</h3>
+        <p>Mayank drives the technical and spatial innovation at the studio. His command of structure, material, and climate-responsive design gives every project its physical intelligence. Together with Twinkle, they form a design language that is distinctly Skywell.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="awards">
+    <p class="lbl reveal">Recognition</p>
+    <h2 class="sec-title reveal">Awards & Features</h2>
+    <div class="award-list reveal">
+      <div class="award"><span class="award-yr">2025</span><div><div class="award-nm">FOAID VOX AI Finalist — Courtside</div><div class="award-sub">Architecture & Interior Design · Public & Institutional</div></div><span class="badge">National</span></div>
+      <div class="award"><span class="award-yr">2023</span><div><div class="award-nm">Featured · The Architects Diary</div><div class="award-sub">Shimmers Entertainment Hub</div></div><span class="badge">Publication</span></div>
+      <div class="award"><span class="award-yr">2022</span><div><div class="award-nm">Featured · The Architects Diary</div><div class="award-sub">Bistro by the Pool · Hospitality</div></div><span class="badge">Publication</span></div>
+      <div class="award"><span class="award-yr">2022</span><div><div class="award-nm">Interior Lover India — Featured Studio</div><div class="award-sub">Top Architecture Practice, Chhattisgarh</div></div><span class="badge">Feature</span></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="f-logo">STUDIO <span>SKYWELL</span></div>
+    <div class="f-links">
+      <button onclick="go('home')">Home</button>
+      <button onclick="go('gallery')">Gallery</button>
+      <button onclick="go('contact')">Contact</button>
+    </div>
+    <p class="f-copy">© 2025 Studio Skywell, Raipur</p>
+  </footer>
+</div>
+
+<!-- ══════════ GALLERY ══════════ -->
+<div class="page" id="gallery">
+  <div class="gal-hero">
+    <p class="lbl">Portfolio</p>
+    <h1>A decade of<br>considered spaces</h1>
+    <div class="filters">
+      <button class="fb on" onclick="filt('all',this)">All</button>
+      <button class="fb" onclick="filt('architecture',this)">Architecture</button>
+      <button class="fb" onclick="filt('interior',this)">Interiors</button>
+      <button class="fb" onclick="filt('hospitality',this)">Hospitality</button>
+      <button class="fb" onclick="filt('commercial',this)">Commercial</button>
+    </div>
+  </div>
+  <div class="masonry" id="masonry" style="columns:3"></div>
+  <footer>
+    <div class="f-logo">STUDIO <span>SKYWELL</span></div>
+    <div class="f-links">
+      <button onclick="go('home')">Home</button>
+      <button onclick="go('about')">About</button>
+      <button onclick="go('contact')">Contact</button>
+    </div>
+    <p class="f-copy">© 2025 Studio Skywell, Raipur</p>
+  </footer>
+</div>
+
+<!-- ══════════ CONTACT ══════════ -->
+<div class="page" id="contact">
+  <div class="con-hero">
+    <p class="lbl">Let's Connect</p>
+    <h1>Start something<br>extraordinary</h1>
+  </div>
+  <div class="con-grid reveal">
+    <div class="con-info">
+      <h3>Find Us</h3>
+      <div class="ig"><div class="il">Address</div><p>3rd Floor, Studio Skywell<br>KK Road, Janak Bada<br>Station Road, Moudhapara<br>Raipur, Chhattisgarh — 492001</p></div>
+      <div class="ig"><div class="il">Phone</div><a href="tel:+919826147393">+91 98261 47393</a></div>
+      <div class="ig">
+        <div class="il">Studio Hours</div>
+        <div>
+          <div class="hr-row"><span class="d">Monday – Friday</span><span class="t">11am – 7pm</span></div>
+          <div class="hr-row"><span class="d">Saturday</span><span class="t">11am – 5pm</span></div>
+          <div class="hr-row"><span class="d">Sunday</span><span class="t">Closed</span></div>
+        </div>
+      </div>
+      <div class="soc">
+        <a href="https://www.instagram.com/studio_skywell/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://thearchitectsdiary.com/tag/studio-skywell/" target="_blank" rel="noopener">Press</a>
+        <a href="https://blogs.foaidindia.in/vox-finalist/studio-skywell/" target="_blank" rel="noopener">FOAID</a>
+      </div>
+    </div>
+    <div class="con-form">
+      <h3>Send a Message</h3>
+      <div class="frow">
+        <div class="fg"><label>First Name</label><input type="text" placeholder="Rahul" autocomplete="given-name"></div>
+        <div class="fg"><label>Last Name</label><input type="text" placeholder="Sharma" autocomplete="family-name"></div>
+      </div>
+      <div class="fg"><label>Email</label><input type="email" placeholder="you@example.com" autocomplete="email"></div>
+      <div class="fg"><label>Phone</label><input type="tel" placeholder="+91 98765 43210" autocomplete="tel"></div>
+      <div class="fg"><label>Project Type</label>
+        <select>
+          <option value="">Select type...</option>
+          <option>Residential Design</option>
+          <option>Commercial Architecture</option>
+          <option>Hospitality & Restaurant</option>
+          <option>Sports & Community Facility</option>
+          <option>Interior Design</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="fg"><label>Your Vision</label><textarea placeholder="Tell us about your project and aspirations..."></textarea></div>
+      <button class="sub-btn" id="subBtn" onclick="sendForm()">Send Enquiry →</button>
+    </div>
+  </div>
+  <div class="map-box">
+    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3718.85!2d81.6303!3d21.2374!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a28dd71d4e5e5c5%3A0x7fc8b6a82bc47d02!2sMoudhapara%2C%20Raipur%2C%20Chhattisgarh!5e0!3m2!1sen!2sin!4v1700000000" allowfullscreen loading="lazy" title="Studio Skywell location"></iframe>
+    <div class="map-pin"><p>Studio Skywell</p><small>Station Road, Moudhapara · Raipur 492001</small></div>
+  </div>
+  <footer>
+    <div class="f-logo">STUDIO <span>SKYWELL</span></div>
+    <div class="f-links">
+      <button onclick="go('home')">Home</button>
+      <button onclick="go('about')">About</button>
+      <button onclick="go('gallery')">Gallery</button>
+    </div>
+    <p class="f-copy">© 2025 Studio Skywell, Raipur</p>
+  </footer>
+</div>
+
+<script>
+/* ── GALLERY DATA ── */
+const ALL=[
+  {s:'i0.wp.com/blogs.foaidindia.in/wp-content/uploads/2025/11/2-52.png',n:'Courtside — Sports Hub',c:'architecture',y:2025,d:'FOAID VOX 2025 Finalist'},
+  {s:'thearchitectsdiary.com/wp-content/uploads/2023/08/S_1_1280x895-jpg.webp',n:'Shimmers — Overview',c:'commercial',y:2023,d:'Entertainment hub · Raipur'},
+  {s:'thearchitectsdiary.com/wp-content/uploads/2023/08/S_2_1280x853-jpg.webp',n:'Shimmers — Entry',c:'interior',y:2023,d:'Arrival experience'},
+  {s:'thearchitectsdiary.com/wp-content/uploads/2023/08/S_3_1280x918-jpg.webp',n:'Shimmers — Interior',c:'interior',y:2023,d:'Triangular design motif'},
+  {s:'thearchitectsdiary.com/wp-content/uploads/2023/08/S_4_1178x960-jpg.webp',n:'Shimmers — Lighting',c:'interior',y:2023,d:'Custom lighting design'},
+  {s:'thearchitectsdiary.com/wp-content/uploads/2023/08/S_5_666x960-jpg.webp',n:'Shimmers — Fine Dining',c:'interior',y:2023,d:'Indoor fine dining'},
+  {s:'thearchitectsdiary.com/wp-content/uploads/2023/08/S_6_609x960-jpg.webp',n:'Shimmers — Bar',c:'interior',y:2023,d:'Bar design'},
+  {s:'thearchitectsdiary.com/wp-content/uploads/2023/08/S_7_1280x851-1024x681.webp',n:'Shimmers — Water Feature',c:'interior',y:2023,d:'Flowing water installation'},
+  {s:'thearchitectsdiary.com/wp-content/uploads/2023/08/S_12_1173x960-jpg.webp',n:'Shimmers — Nightclub',c:'commercial',y:2023,d:'Blue-hued nightclub'},
+  {s:'thearchitectsdiary.com/wp-content/uploads/2023/08/S_14_1280x694-1024x555.webp',n:'Shimmers — Poolside',c:'architecture',y:2023,d:'Outdoor-indoor transition'},
+  {s:'thearchitectsdiary.com/wp-content/uploads/2023/08/S_18_1056x960-1024x931.webp',n:'Shimmers — Stage',c:'commercial',y:2023,d:'Event space'},
+  {s:'thearchitectsdiary.com/wp-content/uploads/2022/10/20210311_203230-01_1024x462.jpeg',n:'Bistro by the Pool — Overview',c:'hospitality',y:2022,d:'The Babylon International'},
+  {s:'thearchitectsdiary.com/wp-content/uploads/2022/10/Bistro_1_1024x683.jpg',n:'Bistro — Pool Area',c:'hospitality',y:2022,d:'Pool & dining integration'},
+  {s:'thearchitectsdiary.com/wp-content/uploads/2022/10/Bistro_2_1024x768.jpg',n:'Bistro — Dining',c:'hospitality',y:2022,d:'Open-air dining concept'},
+  {s:'thearchitectsdiary.com/wp-content/uploads/2022/10/Bistro_4_1024x768.jpg',n:'Bistro — Landscape',c:'hospitality',y:2022,d:'Indigenous planting & archways'},
+];
+
+let curFilt='all',lbIdx=0,lbList=[];
+
+function filt(cat,btn){
+  curFilt=cat;
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  buildMasonry();
+}
+
+function masonryCols(){
+  if(window.innerWidth<=580)return 1;
+  if(window.innerWidth<=900)return 2;
+  return 3;
+}
+
+function buildMasonry(){
+  const g=document.getElementById('masonry');
+  if(!g)return;
+  lbList=curFilt==='all'?ALL:ALL.filter(i=>i.c===curFilt);
+  g.style.columns=masonryCols();
+  g.innerHTML='';
+  lbList.forEach((item,i)=>{
+    const d=document.createElement('div');
+    d.className='mitem';
+    d.setAttribute('tabindex','0');
+    d.setAttribute('role','button');
+    d.setAttribute('aria-label',item.n);
+    d.innerHTML=`
+      <img src="https://wsrv.nl/?url=${encodeURIComponent(item.s)}&w=600&output=jpg&q=85" alt="${item.n}" loading="lazy">
+      <div class="mover"></div>
+      <div class="mlabel"><p>${item.n}</p><small>${item.c.toUpperCase()} · ${item.y}</small></div>`;
+    d.onclick=()=>lbOpen(i);
+    d.onkeydown=e=>{if(e.key==='Enter')lbOpen(i)};
+    g.appendChild(d);
+  });
+}
+
+window.addEventListener('resize',()=>{
+  const g=document.getElementById('masonry');
+  if(g)g.style.columns=masonryCols();
+});
+
+/* LIGHTBOX */
+function lbOpen(i){
+  lbIdx=i;const it=lbList[i];
+  document.getElementById('lbImg').src=`https://wsrv.nl/?url=${encodeURIComponent(it.s)}&w=1200&output=jpg&q=90`;
+  document.getElementById('lbTitle').textContent=it.n;
+  document.getElementById('lbSub').textContent=`${it.c.toUpperCase()} · ${it.y} — ${it.d}`;
+  document.getElementById('lb').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function lbClose(){document.getElementById('lb').classList.remove('open');document.body.style.overflow=''}
+function lbStep(d){lbOpen((lbIdx+d+lbList.length)%lbList.length)}
+document.getElementById('lb').addEventListener('click',e=>{if(e.target===e.currentTarget)lbClose()});
+
+/* Touch swipe for lightbox */
+let tsX=0;
+document.getElementById('lb').addEventListener('touchstart',e=>{tsX=e.touches[0].clientX},{passive:true});
+document.getElementById('lb').addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tsX;
+  if(Math.abs(dx)>50){lbStep(dx<0?1:-1)}
+},{passive:true});
+
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('lb').classList.contains('open'))return;
+  if(e.key==='ArrowRight')lbStep(1);
+  if(e.key==='ArrowLeft')lbStep(-1);
+  if(e.key==='Escape')lbClose();
+});
+
+/* ── HERO SLIDESHOW ── */
+let si=0;
+const sls=document.querySelectorAll('.slide');
+const dts=document.querySelectorAll('.dot');
+function setSlide(n){
+  sls[si].classList.remove('on');dts[si].classList.remove('on');
+  si=n;sls[si].classList.add('on');dts[si].classList.add('on');
+}
+setInterval(()=>setSlide((si+1)%sls.length),5000);
+
+/* Touch swipe for hero */
+let htsX=0;
+const heroEl=document.querySelector('.hero');
+if(heroEl){
+  heroEl.addEventListener('touchstart',e=>{htsX=e.touches[0].clientX},{passive:true});
+  heroEl.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-htsX;
+    if(Math.abs(dx)>40)setSlide(dx<0?(si+1)%sls.length:(si-1+sls.length)%sls.length);
+  },{passive:true});
+}
+
+/* ── PARTICLE CANVAS ── */
+(()=>{
+  const c=document.getElementById('hCanvas');if(!c)return;
+  const ctx=c.getContext('2d');let W,H;
+  const resize=()=>{W=c.width=c.offsetWidth;H=c.height=c.offsetHeight};
+  resize();window.addEventListener('resize',resize);
+  const pts=Array.from({length:45},()=>({
+    x:Math.random()*1200,y:Math.random()*900,
+    vx:(Math.random()-.5)*.2,vy:(Math.random()-.5)*.2
+  }));
+  const draw=()=>{
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1;
+      if(p.y<0||p.y>H)p.vy*=-1;
+      ctx.beginPath();ctx.arc(p.x,p.y,1.3,0,Math.PI*2);
+      ctx.fillStyle='rgba(200,169,110,.28)';ctx.fill();
+    });
+    pts.forEach((a,i)=>pts.slice(i+1).forEach(b=>{
+      const d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<100){
+        ctx.strokeStyle=`rgba(200,169,110,${.08*(1-d/100)})`;
+        ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+      }
+    }));
+    requestAnimationFrame(draw);
+  };
+  draw();
+})();
+
+/* ── HAMBURGER / MOBILE MENU ── */
+function toggleMenu(){
+  const ham=document.getElementById('ham');
+  const menu=document.getElementById('mobileMenu');
+  const open=menu.classList.toggle('open');
+  ham.classList.toggle('open',open);
+  document.body.style.overflow=open?'hidden':'';
+}
+function closeMenu(){
+  document.getElementById('ham').classList.remove('open');
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.body.style.overflow='';
+}
+function goMobile(id){
+  closeMenu();
+  go(id);
+  document.querySelectorAll('[data-mp]').forEach(b=>b.classList.toggle('active',b.dataset.mp===id));
+}
+
+/* ── PAGE ROUTER ── */
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('active',b.dataset.p===id));
+  window.scrollTo(0,0);
+  setTimeout(initReveal,60);
+  if(id==='gallery')buildMasonry();
+}
+
+/* ── SCROLL REVEAL ── */
+function initReveal(){
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})
+  },{threshold:.08});
+  document.querySelectorAll('.reveal').forEach(el=>{el.classList.remove('in');io.observe(el)});
+}
+initReveal();
+
+/* ── NAV SCROLL ── */
+window.addEventListener('scroll',()=>
+  document.getElementById('nav').classList.toggle('scrolled',scrollY>50));
+
+/* ── CUSTOM CURSOR (desktop) ── */
+const cur=document.getElementById('cur'),cring=document.getElementById('cring');
+if(cur){
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx-4+'px';cur.style.top=my-4+'px'});
+  (function animR(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;cring.style.left=rx-19+'px';cring.style.top=ry-19+'px';requestAnimationFrame(animR)})();
+}
+
+/* ── FORM ── */
+function sendForm(){
+  const b=document.getElementById('subBtn');
+  b.textContent='Message Sent ✓';b.disabled=true;
+  b.style.cssText='border-color:rgba(200,169,110,.3);color:rgba(200,169,110,.4)';
+  setTimeout(()=>{b.textContent='Send Enquiry →';b.disabled=false;b.style.cssText=''},4000);
+}
+
+/* ── INIT ── */
+buildMasonry();
+</script>
+</body>
+</html>
